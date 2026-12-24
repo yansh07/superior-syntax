@@ -1,36 +1,23 @@
-import tempfile
 from pathlib import Path
 
-def chunked_temp_lines(file_path: str | Path, n: int):
+def chunked_lines(file_path: str | Path, n: int):
     if n <= 0:
-        raise ValueError("Batch size must be greator than 0")
+        return ValueError("Batch size must be greater than 0")
 
     source = Path(file_path)
     if not source.is_file():
-        raise FileNotFoundError(f"No file found at: {source}")
+        raise FileNotFoundError(f"File not found at: {source}")
 
-    tmp = tempfile.NamedTemporaryFile(mode="w+", encoding="utf-8", delete=True)
-    try:
-        with source.open("r", encoding="utf-8") as src:
-            tmp.write(src.read())
-        tmp.flush()
-        tmp.seek(0)
-
+    with source.open("r", encoding="utf-8") as src:
         batch = []
-        for line in tmp:
+        for line in src:
             batch.append(line.rstrip("\n"))
             if len(batch) == n:
                 yield batch
                 batch = []
-            if batch:
-                yield batch
-    except GeneratorExit:
-        tmp.flush()
-        raise
-    finally:
-        tmp.close()
+        if batch:
+            yield batch
 
-gen = chunked_temp_lines("exercises/test.txt", n=5)
-print(next(gen))
+gen = chunked_lines("exercises/test.txt", n=23)
 print(next(gen))
 gen.close()
